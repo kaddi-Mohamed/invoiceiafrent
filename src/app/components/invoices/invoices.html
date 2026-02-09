@@ -1,0 +1,231 @@
+<div class="container mx-auto p-6">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Invoice Management</h1>
+    <p class="text-gray-600">Manage your invoices with update and delete actions</p>
+  </div>
+
+  <app-add-invoice-form (addInvoice)="addInvoice($event)"></app-add-invoice-form>
+
+  <!-- Invoice Table -->
+  <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <!-- Table Header -->
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Invoice #
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Customer
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Amount
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Profit Margin
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Due Date
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Status
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              AI Market Analysis
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Actions
+            </th>
+          </tr>
+        </thead>
+
+        <!-- Table Body -->
+        <tbody class="bg-white divide-y divide-gray-200">
+          @for (invoice of invoices(); track invoice.id) {
+            <tr class="hover:bg-gray-50 transition-colors duration-200">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                {{ invoice.invoiceNumber }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                {{ invoice.customerName }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                {{ formatCurrency(invoice.amount) }}
+              </td>
+              <!-- Profit Margin Column -->
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                @if (invoice.profitMargin !== undefined) {
+                  <div class="flex items-center space-x-2">
+                    <span class="font-semibold text-green-600">{{ formatPercentage(invoice.profitMargin) }}</span>
+                    <button 
+                      (click)="analyzeMargin(invoice)"
+                      [disabled]="isAnalysisLoading(invoice.id)"
+                      class="ai-button inline-flex items-center justify-center text-xs bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-1.5 rounded-full transition-all duration-200 disabled:opacity-50 min-w-[60px] font-semibold border border-purple-200 hover:border-purple-300">
+                      @if (isAnalysisLoading(invoice.id)) {
+                        <svg class="animate-spin h-3 w-3" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                      } @else {
+                        <span class="flex items-center gap-1 button-text">
+                          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M10 2a6 6 0 100 12 6 6 0 000-12zM8.5 8a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"/>
+                            <path d="M7 15a1 1 0 011-1h4a1 1 0 011 1v1a1 1 0 01-1 1H8a1 1 0 01-1-1v-1z"/>
+                          </svg>
+                          AI
+                        </span>
+                      }
+                    </button>
+                  </div>
+                } @else {
+                  <span class="text-gray-400 text-xs">No data</span>
+                }
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                {{ formatDate(invoice.dueDate) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span [class]="'inline-flex px-2 py-1 text-xs font-semibold rounded-full ' + getStatusClass(invoice.status)">
+                  {{ invoice.status | titlecase }}
+                </span>
+              </td>
+              <!-- AI Market Analysis Column -->
+              <td class="px-6 py-4 max-w-sm">
+                @if (invoice.marketAnalysis) {
+                  <div class="space-y-2">
+                    <!-- Recommendation -->
+                    <div [class]="'text-xs p-2 rounded border ' + getMarginRecommendationClass(invoice.marketAnalysis.recommendation)">
+                      {{ invoice.marketAnalysis.recommendation }}
+                    </div>
+                    
+                    <!-- Market Comparison -->
+                    <div class="text-xs text-gray-600 bg-gray-50 p-2 rounded">
+                      <div class="font-medium">Market Average: {{ formatPercentage(invoice.marketAnalysis.averageMarketMargin) }}</div>
+                      <div class="flex items-center justify-between mt-1">
+                        <span>Confidence:</span>
+                        <span [class]="'px-2 py-0.5 rounded text-xs font-medium ' + getConfidenceClass(invoice.marketAnalysis.confidence)">
+                          {{ invoice.marketAnalysis.confidence | titlecase }}
+                        </span>
+                      </div>
+                      <div class="text-xs text-gray-500 mt-1">
+                        Updated: {{ formatDate(invoice.marketAnalysis.analysisDate) }}
+                      </div>
+                    </div>
+
+                    <!-- Competitor Data Toggle -->
+                    <details class="text-xs">
+                      <summary class="cursor-pointer text-blue-600 hover:text-blue-800">View Competitor Data</summary>
+                      <div class="mt-1 space-y-1">
+                        @for (competitor of invoice.marketAnalysis.competitorData; track competitor.platform) {
+                          <div class="flex justify-between bg-blue-50 p-1 rounded">
+                            <span class="font-medium">{{ competitor.platform }}</span>
+                            <span>{{ formatPercentage(competitor.estimatedMargin) }}</span>
+                          </div>
+                        }
+                      </div>
+                    </details>
+                  </div>
+                } @else {
+                  <div class="text-center">
+                    <button 
+                      (click)="analyzeMargin(invoice)"
+                      [disabled]="isAnalysisLoading(invoice.id)"
+                      class="gradient-button ai-button inline-flex items-center px-4 py-2 text-white text-xs font-semibold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-200 disabled:opacity-50 shadow-sm">
+                      @if (isAnalysisLoading(invoice.id)) {
+                        <svg class="animate-spin h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span class="button-text">Analyzing...</span>
+                      } @else {
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 2a6 6 0 100 12 6 6 0 000-12zM8.5 8a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"/>
+                          <path d="M7 15a1 1 0 011-1h4a1 1 0 011 1v1a1 1 0 01-1 1H8a1 1 0 01-1-1v-1z"/>
+                        </svg>
+                        <span class="button-text">Get AI Analysis</span>
+                      }
+                    </button>
+                  </div>
+                }
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                <!-- Update Button -->
+                <button
+                  (click)="updateInvoice(invoice)"
+                  class="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                  Update
+                </button>
+
+                <!-- Delete Button -->
+                <button
+                  (click)="deleteInvoice(invoice)"
+                  class="inline-flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="px-6 py-4 text-center text-sm text-gray-500">
+                No invoices found. Create your first invoice to get started.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Invoice Summary -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Invoice Summary</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="text-center">
+          <div class="text-2xl font-bold text-blue-600">{{ getTotalInvoices() }}</div>
+          <div class="text-sm text-gray-600">Total Invoices</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-green-600">{{ getPaidInvoicesCount() }}</div>
+          <div class="text-sm text-gray-600">Paid Invoices</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-red-600">{{ getOverdueInvoicesCount() }}</div>
+          <div class="text-sm text-gray-600">Overdue Invoices</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Margin Analytics Summary -->
+    <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">AI Margin Analytics</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="text-center">
+          <div class="text-2xl font-bold text-purple-600">{{ formatPercentage(getAverageMargin()) }}</div>
+          <div class="text-sm text-gray-600">Avg Profit Margin</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-green-600">{{ getAnalyzedInvoicesCount() }}</div>
+          <div class="text-sm text-gray-600">AI Analyzed</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-orange-600">{{ getHighMarginInvoicesCount() }}</div>
+          <div class="text-sm text-gray-600">High Margin (&gt;60%)</div>
+        </div>
+      </div>
+      <div class="mt-4 text-center">
+        <p class="text-xs text-gray-500">
+          🤖 AI recommendations help optimize pricing strategies based on market data
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

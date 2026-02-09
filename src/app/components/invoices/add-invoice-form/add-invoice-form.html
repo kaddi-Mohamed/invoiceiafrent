@@ -1,0 +1,144 @@
+<section class="bg-white rounded-lg shadow-lg p-6">
+	<div class="mb-4">
+		<h2 class="text-lg font-semibold text-gray-900">Add New Invoice</h2>
+		<p class="text-sm text-gray-600">Fill out the details to add a new invoice.</p>
+	</div>
+
+	<form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" novalidate>
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="invoiceNumber">Invoice Number</label>
+				<input
+					id="invoiceNumber"
+					type="text"
+					formControlName="invoiceNumber"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					placeholder="INV-005"
+					required
+				/>
+				@if (form.controls.invoiceNumber.touched && form.controls.invoiceNumber.invalid) {
+					<p class="mt-1 text-xs text-red-600">Invoice number is required.</p>
+				}
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="customerName">Customer Name</label>
+				<input
+					id="customerName"
+					type="text"
+					formControlName="customerName"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					placeholder="Acme Corp"
+					required
+				/>
+				@if (form.controls.customerName.touched && form.controls.customerName.invalid) {
+					<p class="mt-1 text-xs text-red-600">Customer name is required.</p>
+				}
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="amount">Amount</label>
+				<input
+					id="amount"
+					type="number"
+					formControlName="amount"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					min="0.01"
+					step="0.01"
+					required
+				/>
+				@if (form.controls.amount.touched && form.controls.amount.invalid) {
+					<p class="mt-1 text-xs text-red-600">Amount must be greater than 0.</p>
+				}
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="dueDate">Due Date</label>
+				<input
+					id="dueDate"
+					type="date"
+					formControlName="dueDate"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					required
+				/>
+				@if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
+					<p class="mt-1 text-xs text-red-600">Due date is required.</p>
+				}
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="status">Status</label>
+				<select
+					id="status"
+					formControlName="status"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					required
+				>
+					<option value="pending">Pending</option>
+					<option value="paid">Paid</option>
+					<option value="overdue">Overdue</option>
+				</select>
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="productName">Product Name (optional)</label>
+				<input
+					id="productName"
+					type="text"
+					formControlName="productName"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					placeholder="Website Development"
+				/>
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="costPrice">Cost Price (optional)</label>
+				<input
+					id="costPrice"
+					type="number"
+					formControlName="costPrice"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					min="0"
+					step="0.01"
+				/>
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-700" for="profitMargin">Profit Margin % (optional)</label>
+				<input
+					id="profitMargin"
+					type="number"
+					formControlName="profitMargin"
+					class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+					min="0"
+					max="100"
+					step="0.1"
+				/>
+			</div>
+		</div>
+
+		<div>
+			<label class="block text-sm font-medium text-gray-700" for="description">Description</label>
+			<textarea
+				id="description"
+				rows="3"
+				formControlName="description"
+				class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-purple-500"
+				placeholder="Describe the invoice details"
+				required
+			></textarea>
+			@if (form.controls.description.touched && form.controls.description.invalid) {
+				<p class="mt-1 text-xs text-red-600">Description is required.</p>
+			}
+		</div>
+
+		<div class="flex items-center justify-end gap-3">
+			<button
+				type="submit"
+				class="gradient-button inline-flex items-center px-4 py-2 text-white text-sm font-semibold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-200"
+			>
+				Add Invoice
+			</button>
+		</div>
+	</form>
+</section>
